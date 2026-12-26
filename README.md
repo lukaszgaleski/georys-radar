@@ -8,6 +8,9 @@ Lista otwartych przetargów drogowych w Polsce: budowa, projektowanie, nadzór, 
 - `dokumenty_siwz.py`, `siwz.js` – długość, termin, wadium, gwarancja i parametry drogi z dokumentów w e-Zamówieniach,
 - `pomiar.py` – pomiar długości odcinka wzdłuż drogi, gdy zamawiający jej nie podał (pole `lm`, wartość przybliżona),
 - `na_drodze.py` – ustawia pinezkę na drodze o numerze albo na ulicy z nazwy przetargu (pola: `c` miejsce, `c0` miejscowość, `na` droga; pusty tekst = nie ma jej w danych mapy),
+- `planowane.json` – pozycje z planów postępowań, których jeszcze nie ogłoszono (przewidywany kwartał, orientacyjna wartość),
+- `zakonczone.json` – wyniki z ostatnich 60 dni (wykonawca, wartość umowy, liczba ofert),
+- `plany_wyniki.py`, `stan_plany.json` – skrypt, który układa te dwie listy, i jego pamięć. Pyta Biuletyn najwyżej 30 razy na minutę,
 - `miejscowosci.json.gz` – współrzędne miejscowości.
 
 ## Źródła danych

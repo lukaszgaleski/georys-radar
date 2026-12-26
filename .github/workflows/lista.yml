@@ -19,7 +19,7 @@ concurrency:
 jobs:
   lista:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - name: Odczyt PDF i pomiar
@@ -36,4 +36,14 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add lista.json stan.json
           git diff --cached --quiet || git commit -m "Lista przetargów $(TZ=Europe/Warsaw date '+%Y-%m-%d %H:%M')"
+          git push
+      - name: Planowane i zakończone
+        run: python3 -u plany_wyniki.py
+        continue-on-error: true
+      - name: Zapisz planowane i zakończone
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add planowane.json zakonczone.json stan_plany.json
+          git diff --cached --quiet || git commit -m "Planowane i zakończone $(TZ=Europe/Warsaw date '+%Y-%m-%d %H:%M')"
           git push
