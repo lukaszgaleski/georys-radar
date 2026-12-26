@@ -1,0 +1,29 @@
+name: Lista przetargów
+
+on:
+  schedule:            # godziny UTC: ok. 6:20 i 14:20 czasu zimowego w Polsce
+    - cron: "17 5 * * *"
+    - cron: "17 13 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: lista
+
+jobs:
+  lista:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ułóż listę
+        run: python3 -u uloz.py
+      - name: Zapisz
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add lista.json stan.json
+          git diff --cached --quiet || git commit -m "Lista przetargów $(TZ=Europe/Warsaw date '+%Y-%m-%d %H:%M')"
+          git push
