@@ -19,9 +19,13 @@ concurrency:
 jobs:
   lista:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+      - name: Odczyt PDF i pomiar
+        run: |
+          sudo apt-get install -y -q poppler-utils || true
+          pip install --user pyarrow shapely || true
       - name: Ułóż listę
         env:
           OD: ${{ inputs.od }}

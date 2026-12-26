@@ -11,6 +11,432 @@
 "TED 833864-2026": "2026-12-26",
 "TED 844812-2026": "2026-12-26"
 },
+"pom": {
+"2026/BZP 00581433": [
+"Budowa drogi gminnej nr 113020L – ul. Berylowej w Lublinie na odcinku od ul. Kryształowej do ul. Jantarowej|[51.2478, 22.5681]",
+null
+],
+"2026/BZP 00582256": [
+"Budowa drogi dla rowerów wzdłuż ulicy Bojkowskiej od ul. Spacerowej do granicy miasta Gliwice z Gierałtowicami|[50.2939, 18.6656]",
+2410
+],
+"2026/BZP 00612197": [
+"Dokumentacja projektowa i na jej podstawie roboty budowlane: Przebudowa drogi powiatowej nr 5586W ul. Conrada od ul. Wólczyńskiej do al. Reymonta|[52.2319, 21.0067]",
+1640
+],
+"2026/BZP 00612576": [
+"Modernizacja ul. Leszczyńskiej (2465P) na odcinku od ul. Strzałowej do granicy miasta Mosina|[52.2454, 16.8471]",
+970
+],
+"TED 816944-2026": [
+"Opracowanie dokumentacji projektowej dla zadania: Rozbudowa drogi wojewódzkiej nr 434 na odcinku od DW 431 do S11|[52.2477, 17.0895]",
+null
+],
+"TED 838004-2026": [
+"Pełnienie funkcji inspektora nadzoru inwestorskiego dla zadania pn. „Budowa nowego przebiegu drogi wojewódzkiej nr 721 na odcinku od drogi krajowej nr 7 do skrzyżowania z ulicą Mleczarską w Piasecznie, odcinek II - od węzła…|[52.0747, 21.0271]",
+null
+],
+"TED 840655-2026": [
+"„Budowa nowego przebiegu drogi wojewódzkiej nr 721 na odcinku od drogi krajowej nr 7 do skrzyżowania z ulicą Mleczarską w Piasecznie, odcinek II - od węzła drogowego S7 do skrzyżowania z ulicą Mleczarską w Piasecznie” – nr…|[52.0814, 21.024]",
+null
+],
+"TED 872446-2026": [
+"\"Opracowanie aktualizacji dokumentacji projektowo-kosztorysowej w ramach zadania „Przebudowa ul. Zalewowej (na odcinku od ul. Odrzańskiej do ul. Szmaragdowej)”|[53.9105, 14.2471]",
+null
+],
+"TED 893241-2026": [
+"Rozbudowa drogi krajowej nr 65 na odc. od granicy województwa do skrzyżowania z DW 665 w m. Grajewo|[53.6473, 22.4554]",
+1840
+]
+},
+"siwz": {
+"2026/BZP 00512541": [
+"2026-10-30T11:00",
+{}
+],
+"2026/BZP 00550944": [
+"2026-12-10T14:01",
+{
+"dl": [
+2.687,
+"Odbudowa drogi powiatowej realizowana będzie na odcinku, od km 6+642,75 - 9+330,12"
+],
+"kl": "Z",
+"kr": "KR2",
+"t": "165 dni",
+"w": "różne dla części"
+}
+],
+"2026/BZP 00556939": [
+"2026-11-24T12:29",
+{}
+],
+"2026/BZP 00557369": [
+"2026-12-21T10:41",
+{
+"t": "60 dni",
+"w": "niewymagane"
+}
+],
+"2026/BZP 00561481": [
+"2026-12-21T14:07",
+{
+"kr": "KR3",
+"t": "18 mies.",
+"w": "niewymagane"
+}
+],
+"2026/BZP 00564196": [
+"2026-12-15T11:57",
+{
+"dl": [
+0.71,
+"Przedmiot zamówienia obejmuje zaprojektowanie i budowę ścieżki pieszorowerowej o długości około 0,71 km"
+],
+"g": "min. 36 mies.",
+"w": "30 000 zł"
+}
+],
+"2026/BZP 00571921": [
+"2026-12-17T11:01",
+{
+"kr": "KR1",
+"t": "7 dni"
+}
+],
+"2026/BZP 00572639": [
+"2026-12-16T09:15",
+{
+"kl": "D",
+"kr": "KR1",
+"sj": "5 m",
+"t": "10 mies.",
+"w": "niewymagane"
+}
+],
+"2026/BZP 00584965": [
+"2026-12-21T15:02",
+{
+"dl": [
+3.8,
+"Nazwa zamówienia: „Opracowanie dokumentacji projektowej dla rozbudowy drogi wojewódzkiej nr 575 na odcinku od km ok. 48+800 do km ok. 52+600 w zakresie budowy chodnika w miejscowości Przęsławice i Śladów w gminie"
+],
+"kl": "G",
+"t": "do 30 listopada 2027",
+"w": "5 000 zł"
+}
+],
+"2026/BZP 00588409": [
+"2026-12-21T18:56",
+{
+"t": "6 mies.",
+"w": "niewymagane"
+}
+],
+"2026/BZP 00592863": [
+"2026-12-11T12:07",
+{
+"w": "80 000 zł"
+}
+],
+"2026/BZP 00593576": [
+"2026-12-18T09:15",
+{
+"dl": [
+0.256,
+"Radomskiej w Górze Puławskiej na odcinku od km 0+013,73 do km 0+270,00 i szerokości 5,50m"
+],
+"kl": "D",
+"kr": "KR1",
+"w": "niewymagane"
+}
+],
+"2026/BZP 00593626": [
+"2026-12-22T17:47",
+{
+"dl": [
+0.254,
+"Fiołkowej w Chełmży, o długości ok. 254 m, wraz z chodnikiem, zjazdami oraz rozbudową sieci kanalizacji deszczowej i"
+],
+"g": "min. 36 mies.",
+"kl": "L",
+"kr": "KR2",
+"t": "6 mies."
+}
+],
+"2026/BZP 00593656": [
+"2026-12-11T13:54",
+{
+"dl": [
+1.515,
+"Budowa drogi Przebudową objęte zostaną odcinki drogi w miejscowości Woźniki o łącznej długości 1,515 km"
+],
+"kl": "D",
+"kr": "KR1",
+"w": "20 000 zł"
+}
+],
+"2026/BZP 00596227": [
+"2026-12-21T12:36",
+{
+"g": "min. 36 mies.",
+"kr": "KR1",
+"t": "do 23 kwietnia 2027",
+"w": "8 000 zł"
+}
+],
+"2026/BZP 00601761": [
+"2026-12-16T13:31",
+{
+"g": "min. 36 mies.",
+"t": "10 mies."
+}
+],
+"2026/BZP 00604571": [
+"2026-12-23T11:40",
+{
+"t": "do 15 kwietnia 2027"
+}
+],
+"2026/BZP 00605106": [
+"2026-12-17T13:47",
+{}
+],
+"2026/BZP 00606064": [
+"2026-12-18T08:35",
+{
+"dl": [
+0.514,
+"Opracowanie swoim zakresem obejmuje rozbudowę drogi na odcinku o łącznej długości 513,59m"
+],
+"kl": "D",
+"sj": "5 m",
+"t": "180 dni"
+}
+],
+"2026/BZP 00606763": [
+"2026-12-18T11:17",
+{
+"t": "12 mies.",
+"w": "niewymagane"
+}
+],
+"2026/BZP 00607206": [
+"2026-12-18T11:57",
+{
+"dl": [
+3.643,
+"Przedmiot umowy obejmuje opracowanie dokumentacji projektowej dla przebudowy drogi powiatowej nr 3527 S o długości ok. 3 642,6 mb od skrzyżowania z drogą wojewódzką nr 916 w m"
+],
+"w": "niewymagane"
+}
+],
+"2026/BZP 00607277": [
+"2026-12-18T11:56",
+{
+"t": "do 10 grudnia 2027"
+}
+],
+"2026/BZP 00609682": [
+"2026-12-21T10:54",
+{
+"t": "30 dni",
+"w": "5 000 zł"
+}
+],
+"2026/BZP 00610019": [
+"2026-12-21T11:41",
+{
+"dl": [
+1.696,
+"przewidzianych do rozbiórki i ewentualne uwarunkowania tych rozbiórek Obiektem budowlanym jest przebudowa drogi powiatowej nr 1217W na łącznej długości 1,696 km"
+],
+"g": "min. 36 mies.",
+"kr": "KR2",
+"t": "do 15 listopada 2027",
+"w": "50 000 zł"
+}
+],
+"2026/BZP 00610088": [
+"2026-12-21T11:58",
+{
+"w": "niewymagane"
+}
+],
+"2026/BZP 00611039": [
+"2026-12-21T14:34",
+{}
+],
+"2026/BZP 00611689": [
+"2026-12-22T07:56",
+{
+"sj": "3,5 m",
+"t": "6 mies.",
+"w": "2 000 zł"
+}
+],
+"2026/BZP 00612014": [
+"2026-12-22T08:52",
+{
+"g": "min. 12 mies.",
+"kr": "min. KR4",
+"sj": "6 m",
+"t": "6 mies."
+}
+],
+"2026/BZP 00612938": [
+"2026-12-22T11:23",
+{
+"g": "min. 36 mies.",
+"t": "150 dni",
+"w": "niewymagane"
+}
+],
+"2026/BZP 00613894": [
+"2026-12-22T13:19",
+{
+"t": "18 mies.",
+"w": "20 000 zł"
+}
+],
+"2026/BZP 00614695": [
+"2026-12-23T07:32",
+{
+"g": "min. 36 mies.",
+"t": "9 mies.",
+"w": "niewymagane"
+}
+],
+"2026/BZP 00615335": [
+"2026-12-23T09:41",
+{
+"kl": "L",
+"w": "różne dla części"
+}
+],
+"2026/BZP 00616119": [
+"2026-12-23T13:49",
+{
+"t": "36 mies.",
+"w": "100 000 zł"
+}
+],
+"2026/BZP 00616182": [
+"2026-12-23T12:49",
+{
+"g": "min. 60 mies.",
+"w": "24 000 zł"
+}
+],
+"2026/BZP 00616185": [
+"2026-12-23T12:45",
+{
+"g": "min. 60 mies.",
+"w": "19 000 zł"
+}
+],
+"2026/BZP 00616220": [
+"2026-12-23T12:54",
+{
+"t": "12 mies.",
+"w": "niewymagane"
+}
+],
+"2026/BZP 00616400": [
+"2026-12-23T20:52",
+{
+"kr": "min. KR4",
+"w": "5 000 zł"
+}
+],
+"TED 826467-2026": [
+"2026-12-18T11:59",
+{
+"w": "350 000 zł"
+}
+],
+"TED 864958-2026": [
+"2026-12-14T12:09",
+{}
+],
+"TED 869402-2026": [
+"2026-12-15T14:07",
+{
+"w": "różne dla części"
+}
+],
+"TED 871829-2026": [
+"2026-12-21T10:56",
+{
+"g": "min. 36 mies.",
+"w": "7 000 zł"
+}
+],
+"TED 871975-2026": [
+"2026-12-16T06:22",
+{
+"g": "min. 24 mies.",
+"w": "75 000 zł"
+}
+],
+"TED 874789-2026": [
+"2026-12-16T07:06",
+{
+"g": "min. 60 mies.",
+"kr": "KR5",
+"t": "29 mies.",
+"w": "250 000 zł"
+}
+],
+"TED 883895-2026": [
+"2026-12-22T08:27",
+{
+"t": "do 31.12.2029",
+"w": "15 000 zł"
+}
+],
+"TED 885548-2026": [
+"2026-12-22T12:59",
+{
+"w": "70 000 zł"
+}
+],
+"TED 886409-2026": [
+"2026-12-21T08:26",
+{
+"w": "6 500 zł"
+}
+],
+"TED 888630-2026": [
+"2026-12-18T13:24",
+{
+"t": "18 mies.",
+"w": "9 000 zł"
+}
+],
+"TED 889715-2026": [
+"2026-12-21T09:03",
+{
+"g": "min. 120 mies.",
+"t": "700 dni",
+"w": "1 200 000 zł"
+}
+],
+"TED 891535-2026": [
+"2026-12-22T08:51",
+{
+"g": "min. 36 mies.",
+"w": "20 000 zł"
+}
+],
+"TED 892230-2026": [
+"2026-12-22T09:34",
+{
+"t": "7 dni",
+"w": "240 000 zł"
+}
+]
+},
 "tid": {
 "01a51b61-6d0a-4e61-b5d8-d35e00548c10": "TED 869364-2026",
 "02749314-6832-4a22-8f82-f3cd3b7ad10b": "TED 840310-2026",

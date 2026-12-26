@@ -6,7 +6,8 @@
 - TED, dziennik zamówień publicznych Unii Europejskiej.
 
 Wynik: lista.json (czyta go GeoRyś) i stan.json (pamięć automatu między uruchomieniami).
-Tylko biblioteka standardowa Pythona.
+Sama lista powstaje na bibliotece standardowej Pythona. Odczyt dokumentów (dokumenty_siwz.py) wymaga pdftotext i node,
+pomiar na mapie (pomiar.py) bibliotek pyarrow i shapely; bez nich te kroki są pomijane.
 
     python uloz.py               pobiera ogłoszenia od ostatniego udanego razu
     python uloz.py --od 2026-10-19   pobiera od podanego dnia
@@ -436,7 +437,8 @@ def lista_z(v):
     return [v] if isinstance(v, str) and v else list(v or [])
 
 
-POLA = ["publication-number", "notice-title", "buyer-name", "description-lot", "title-proc", "description-proc", "deadline-receipt-tender-date-lot", "procedure-identifier", "publication-date", "main-classification-proc", "organisation-city-buyer", "place-of-performance-subdiv-lot", "document-url-lot", "submission-url-lot", "notice-type", "internal-identifier-proc", "internal-identifier-lot"]
+POLA = ["publication-number", "notice-title", "buyer-name", "description-lot", "title-proc", "description-proc", "deadline-receipt-tender-date-lot", "procedure-identifier", "publication-date", "main-classification-proc", "organisation-city-buyer", "place-of-performance-subdiv-lot", "document-url-lot", "submission-url-lot", "notice-type", "internal-identifier-proc", "internal-identifier-lot",
+        "duration-period-value-lot", "duration-period-unit-lot", "contract-duration-end-date-lot", "guarantee-required-lot", "guarantee-required-description-lot", "award-criterion-name-lot", "award-criterion-number-lot", "selection-criterion-description-lot"]
 
 
 def numer_sprawy(r, sp, tid):
@@ -459,6 +461,104 @@ def strona(u, inne):
     return u
 
 
+# ---------------------------------------------------------------- warunki z ogłoszenia (pole sw)
+def kwota(t):
+    """pierwsza kwota w złotych z tekstu: „75.000,00 PLN” → „75 000 zł”"""
+    m = re.search(r"(\d{1,3}(?:[ .\xa0]\d{3})+|\d{3,8})(?:[,.]\d\d)?\s*(?:zł|PLN|z\w+tych)", t, I)
+    v = int(re.sub(r"\D", "", m[1])) if m else 0
+    return f"{v:,} zł".replace(",", " ") if 100 <= v < 10 ** 8 else ""
+
+
+def wadium(t):
+    """kwota wadium; przy kilku częściach z różnymi kwotami bez wybierania jednej"""
+    k = {kwota(m[0]) for m in re.finditer(r"\d[\d .\xa0]*(?:,\d\d)?\s*(?:zł|PLN)", t, I)} - {""}
+    return "różne dla części" if len(k) > 1 and re.search("częś|zadani", t, I) else kwota(t) or "wymagane"
+
+
+def doswiadczenie(t):
+    """wymagane roboty wykonawcy: zdanie od „wykonał…”, najwyżej 420 znaków"""
+    t = re.sub(r"\(?w (?:okresie|ciągu) (?:ostatnich|nie dłuższym).{0,260}?w tym okresie\)?\s*[,:–-]?\s*", "", t)
+    for m in re.finditer(r"(?:należycie )?(?:wykona[łl]|zrealizowa[łl]|ukończy[łl])\w*|doświadczenie polegające na", t, I):
+        x = t[m.start():m.start() + 900]
+        if re.search(r"najmniej|minimum|min\.|przynajmniej|jedn[ąe]|dwi?e|maksymalnie|\b[1-9]\b", x[:260], I) and re.search(r"robot|robót|dokumentacj|projekt|usług|nadz|zada[nń]|zamówie|dr[oó]g", x[:260], I):
+            k = re.search(r"(?:;|(?<!min)(?<!ul)(?<!nr)(?<!pow)(?<!szer)(?<!pkt)(?<!tj)\.\s+(?=[A-ZŁŚŻ\d])|\s(?:b\)|2\)|wraz z podaniem|z podaniem|Uwag|Ww\.|z załączeniem|przy czym|Zamawiający |Wykaz ))", x[90:])
+            x = x[:90 + k.start()] if k else x
+            return (x[:415].rsplit(" ", 1)[0] + "…" if len(x) > 420 else x).strip(" .,;:")
+    return ""
+
+
+def odmiana(n, j):
+    """„4 miesiące”, „12 miesięcy”"""
+    n = int(n)
+    k = 0 if n == 1 else 1 if n % 10 in (2, 3, 4) and n % 100 not in (12, 13, 14) else 2
+    f = {"d": ("dzień", "dni", "dni"), "t": ("tydzień", "tygodnie", "tygodni"), "m": ("miesiąc", "miesiące", "miesięcy"), "r": ("rok", "lata", "lat")}[j]
+    return f"{n} {f[k]}"
+
+
+def sw_bzp(tx):
+    o, sekcje = {}, tx
+    t = list(dict.fromkeys(re.findall(r"4\.2\.10\.\) Okres realizacji zamówienia albo umowy ramowej:? (.*?) 4\.2\.1", sekcje)))
+    w = []
+    for x in t:
+        m = re.match(r"(\d+) (dni|dzień|tyg|mies|rok|lat)", x)
+        d = re.findall(r"(\d{4})-(\d\d)-(\d\d)", x)
+        w.append(odmiana(m[1], {"d": "d", "t": "t", "m": "m", "r": "r", "l": "r"}[m[2][0]]) if m else "do " + ".".join(d[-1][::-1]) if d else "")
+    w = [x for x in dict.fromkeys(w) if x]
+    if w:
+        o["t"] = w[0] if len(w) == 1 else "różne dla części"
+    m = re.search(r"6\.4\.\) Zamawiający wymaga wadium:? (Tak|Nie)(.*?) 6\.5\.\)", sekcje)
+    if m:
+        o["w"] = "niewymagane" if m[1] == "Nie" else wadium(m[2])
+    k = []
+    for n, v in re.findall(r"4\.3\.5\.\) Nazwa kryterium:? (.{2,160}?) 4\.3\.6\.\) Waga:? (\d+)(?:[,.]\d+)?", sekcje):
+        n = re.sub(r"^(?:[a-z\d]\)|\d+\.|[-–])\s*", "", n).strip(' „”"')
+        if not re.search("[a-z]{3}", n, I):
+            n = "inne kryterium"
+        if [n, int(v)] not in k:
+            k.append([n[:1].upper() + n[1:90], int(v)])
+    if k and sum(v for _, v in k) == 100:      # przy częściach z różnymi kryteriami suma się nie zgadza
+        o["k"] = k[:6]
+    m = re.search(r"5\.4\.\) Nazwa i opis warunków udziału w postępowaniu\.?:? (.*?) 5\.5\.\)", sekcje)
+    d = doswiadczenie(m[1]) if m else ""
+    if d:
+        o["d"] = d
+    return o
+
+
+def sw_ted(x):
+    o = {}
+    w, j = x.get("duration-period-value-lot") or [], x.get("duration-period-unit-lot") or []
+    w = list(dict.fromkeys(w))
+    if len(w) == 1 and str(w[0]).isdigit():
+        u = (j[0] if j else "").upper()
+        if u[:1] in "DWMYA" and u:
+            o["t"] = odmiana(w[0], {"D": "d", "W": "t", "M": "m", "Y": "r", "A": "r"}[u[0]])
+    elif len(w) > 1:
+        o["t"] = "różne dla części"
+    if not o.get("t"):
+        d = sorted({y[:10] for y in x.get("contract-duration-end-date-lot") or []})
+        if len(d) == 1:
+            o["t"] = "do " + ".".join(d[0].split("-")[::-1])
+    g = " ".join(lista_z(x.get("guarantee-required-description-lot")))
+    if g:
+        o["w"] = wadium(g)
+    elif [str(y).lower() for y in x.get("guarantee-required-lot") or []].count("false") and "true" not in [str(y).lower() for y in x["guarantee-required-lot"]]:
+        o["w"] = "niewymagane"
+    n, v = lista_z(x.get("award-criterion-name-lot")), x.get("award-criterion-number-lot") or []
+    try:
+        k = [[a.strip()[:90], round(float(b))] for a, b in zip(n, v)]
+    except ValueError:
+        k = []
+    if len(n) == len(v) and sum(b for _, b in k) == 100:
+        o["k"] = k[:6]
+    elif len(n) == 1 and re.match("cena", n[0], I):
+        o["k"] = [["Cena", 100]]
+    d = next((y for y in map(doswiadczenie, lista_z(x.get("selection-criterion-description-lot"))) if y), "")
+    if d:
+        o["d"] = d
+    return o
+
+
 def z_bzp(M, y, dzis, nowy_termin=None):
     t, b, cpv = y["orderObject"] or "", y["organizationName"] or "", y["cpvCode"] or ""
     d0 = (y["submittingOffersDate"] or "")[:10]
@@ -473,6 +573,7 @@ def z_bzp(M, y, dzis, nowy_termin=None):
         r["d0"] = d0
     x = re.search(r"4\.1\.2\.\) Numer referencyjny:? (.*?) 4\.1\.3\.\)", y["tx"])
     numer_sprawy(r, x and x[1], y["tenderId"])
+    r["sw"] = sw_bzp(y["tx"])
     return r
 
 
@@ -488,6 +589,7 @@ def z_ted(M, x, dzis):
     r = wpis(M, "TED " + x["publication-number"], t, b, (lista_z(x.get("organisation-city-buyer")) or [""])[0], woj.most_common(1)[0][0] if woj else None, d, cpv, op, strona((lista_z(x.get("document-url-lot")) or [""])[0], lista_z(x.get("document-url-lot")) + lista_z(x.get("submission-url-lot"))), dzis)
     r["op"] = x["publication-date"][:10]
     numer_sprawy(r, (lista_z(x.get("internal-identifier-proc")) or lista_z(x.get("internal-identifier-lot")) or [""])[0], "")
+    r["sw"] = sw_ted(x)
     return r
 
 
@@ -500,6 +602,8 @@ def dopisz(S, L, r, tid):
         for k in ("sp", "e", "op"):
             if r.get(k) and not (k == "op" and znany.get(k)):
                 znany[k] = r[k]
+        for k, v in (r.get("sw") or {}).items():
+            znany.setdefault("sw", {})[k] = v
         if strona(znany["u"], [r["u"]]) != znany["u"]:
             znany["u"] = r["u"]
         if r["id"].startswith("TED ") and r["id"] != znany["id"] and r["op"] > max(znany.get("op", ""), znany.get("zm", [""])[0]):
@@ -547,6 +651,38 @@ def dokumenty(L, dzis):
         else:
             r.pop("dk", None)
     print("dokumenty:", sum("dk" in r for r in L.values()), "błędy", bledy, flush=True)
+
+
+def siwz(L, S, M, dzis):
+    import dokumenty_siwz
+    dokumenty_siwz.uzupelnij(L, S, dzis)
+
+
+def pomiary(L, S, M, dzis):
+    """lm = długość [km] zmierzona na mapie wzdłuż drogi, gdy nie podaje jej ani ogłoszenie, ani dokumenty, a nazwa mówi, gdzie odcinek się zaczyna i kończy"""
+    try:
+        import pyarrow, shapely  # noqa: F401
+    except ImportError:
+        print("pomiar: brak pyarrow lub shapely, krok pominięty", flush=True)
+        return
+    import pomiar
+    P, mapa, n = S.setdefault("pom", {}), None, 0
+    wies = lambda x: any(m[4] in ("village", "hamlet") for m in M.naz.get(x.lower(), []))
+    for r in L.values():
+        r.pop("lm", None)
+        if r.get("l") or r["k"] in "UM" or not r.get("c") or r["d"] < str(dzis) or not pomiar.odcinek(r["t"]):
+            continue
+        klucz = r["t"] + "|" + str(r["c"])
+        if (P.get(r["id"]) or [""])[0] != klucz:
+            mapa = mapa or pomiar.Mapa()
+            w = pomiar.zmierz(mapa, r["t"], r["c"], (r.get("m") or "").split(",")[0], r["p"] in "gz", wies)
+            P[r["id"]] = [klucz, w and w[0]]
+            n += 1
+        if P[r["id"]][1]:
+            r["lm"] = P[r["id"]][1] / 1000
+    for i in [i for i in P if i not in L]:
+        del P[i]
+    print("pomiar: sprawdzone teraz", n, "zmierzone", sum("lm" in r for r in L.values()), flush=True)
 
 
 def main():
@@ -612,6 +748,11 @@ def main():
     zrodlo("bzp", praca_bzp)
     zrodlo("ted", praca_ted)
     dokumenty(L, dzis)
+    for nazwa, krok in (("SIWZ", siwz), ("pomiar", pomiary)):
+        try:
+            krok(L, S, M, dzis)
+        except Exception as e:                # dodatki nie mogą zatrzymać listy
+            print(nazwa, "BŁĄD", repr(e)[:200], flush=True)
     granica = str(dzis - D.timedelta(180))
     S["wyn"] = {i: w for i, w in S["wyn"].items() if w[1] >= granica}
     l = sorted((r for r in L.values() if r["d"] >= str(dzis) and S["wyn"].get(r["id"], [""])[0] != "u"), key=lambda r: (r["d"], r["id"]))

@@ -4,13 +4,16 @@ Lista otwartych przetargów drogowych w Polsce: budowa, projektowanie, nadzór, 
 
 - `lista.json` – gotowa lista, układana automatycznie dwa razy dziennie,
 - `stan.json` – pamięć automatu między uruchomieniami,
-- `uloz.py` – skrypt, który układa listę (Python, tylko biblioteka standardowa),
+- `uloz.py` – skrypt, który układa listę (Python),
+- `dokumenty_siwz.py`, `siwz.js` – długość, termin, wadium, gwarancja i parametry drogi z dokumentów w e-Zamówieniach,
+- `pomiar.py` – pomiar długości odcinka wzdłuż drogi, gdy zamawiający jej nie podał (pole `lm`, wartość przybliżona),
 - `miejscowosci.json.gz` – współrzędne miejscowości.
 
 ## Źródła danych
 
 - Biuletyn Zamówień Publicznych, [e-Zamówienia](https://ezamowienia.gov.pl/), Urząd Zamówień Publicznych.
 - [TED](https://ted.europa.eu/), dziennik zamówień publicznych Unii Europejskiej, © Unia Europejska.
+- Drogi i granice do pomiaru: © autorzy OpenStreetMap (ODbL), przez Overture Maps, czytane na bieżąco. Pole `lm` w liście to wynik tego pomiaru.
 - Miejscowości: © autorzy [OpenStreetMap](https://www.openstreetmap.org/copyright), przez [Overture Maps](https://overturemaps.org/). Plik `miejscowosci.json.gz` jest na licencji [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
 
 ## Uwaga
