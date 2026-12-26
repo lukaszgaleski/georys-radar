@@ -201,6 +201,7 @@ def zakres(t, k):
 
 
 def numer(t):
+    t = re.sub(r"\bdr\. ?(k|w)(?:raj|oj)\. ?(?:nr\.? ?)?(\d{1,3})\b", lambda m: ("DK" if m[1].lower() == "k" else "DW") + m[2], t, flags=I)
     m = re.search(r"\b(\d{6} ?[A-Z]|\d{4} ?[A-Z])\b(?! ?\d)", t) or re.search(r"\b((?:DK|DW|S|A)[ -]?\d{1,3}[a-z]?)\b(?!/)", t)
     if m:
         return re.sub(r"[ -]", "", m[1])
