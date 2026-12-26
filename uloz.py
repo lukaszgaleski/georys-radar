@@ -17,6 +17,7 @@ from pathlib import Path
 TU = Path(__file__).resolve().parent
 BZP = "https://ezamowienia.gov.pl/mo-board/api/v1/notice"
 TED = "https://api.ted.europa.eu/v3/notices/search"
+PLIKI = "https://ezamowienia.gov.pl/mp-readmodels/api/Search/GetTenderDocuments?tenderId="
 AGENT = "georys-radar (lista przetargow drogowych)"
 PRZERWA = 2.2           # e-Zamówienia: najwyżej 30 zapytań na minutę
 WOJ = {"02": "dolnośląskie", "04": "kujawsko-pomorskie", "06": "lubelskie", "08": "lubuskie", "10": "łódzkie", "12": "małopolskie", "14": "mazowieckie", "16": "opolskie",
@@ -29,9 +30,9 @@ NUTS = {"PL21": "małopolskie", "PL22": "śląskie", "PL41": "wielkopolskie", "P
 _ost = [0.0]
 
 
-def pobierz(adres, dane=None):
-    for proba in range(4):
-        time.sleep(max(0, _ost[0] + PRZERWA - time.time()))
+def pobierz(adres, dane=None, przerwa=PRZERWA, proby=4):
+    for proba in range(proby):
+        time.sleep(max(0, _ost[0] + przerwa - time.time()))
         _ost[0] = time.time()
         try:
             n = {"User-Agent": AGENT, "Accept": "application/json"}
@@ -523,6 +524,31 @@ def zmien_termin(r, d):
         r["d"] = d
 
 
+def dokumenty(L, dzis):
+    """dk = spis plików postępowania prowadzonego w e-Zamówieniach: n liczba, d ostatnia publikacja, u dodane po dniu ogłoszenia (najnowsze pierwsze)"""
+    bledy = 0
+    for r in L.values():
+        m = re.search(r"ezamowienia\.gov\.pl/\S*(ocds-[\w-]+)", r["u"])
+        if not m or r["d"] < str(dzis):
+            continue
+        r["e"] = m[1]
+        try:
+            x = [f for f in pobierz(PLIKI + m[1], przerwa=.4, proby=2) if f.get("tenderDocumentState") == "Published" and f.get("publishedDate")]
+        except Exception as e:                 # zostaje poprzedni spis
+            bledy += 1
+            if bledy > 5:
+                print("dokumenty: przerwane,", e, flush=True)
+                return
+            continue
+        if x:
+            x.sort(key=lambda f: f["publishedDate"], reverse=True)
+            pierwszy = x[-1]["publishedDate"][:10]
+            r["dk"] = {"n": len(x), "d": x[0]["publishedDate"][:16], "u": [[f["publishedDate"][:16], re.sub(r"\s+", " ", f.get("name") or f.get("fileName") or "plik").strip()[:80]] for f in x if f["publishedDate"][:10] > pierwszy][:8]}
+        else:
+            r.pop("dk", None)
+    print("dokumenty:", sum("dk" in r for r in L.values()), "błędy", bledy, flush=True)
+
+
 def main():
     dzis = D.datetime.now(D.timezone(D.timedelta(hours=1))).date()
     S = json.loads((TU / "stan.json").read_text("utf-8")) if (TU / "stan.json").exists() else {"tid": {}, "wyn": {}, "do": {}}
@@ -585,6 +611,7 @@ def main():
 
     zrodlo("bzp", praca_bzp)
     zrodlo("ted", praca_ted)
+    dokumenty(L, dzis)
     granica = str(dzis - D.timedelta(180))
     S["wyn"] = {i: w for i, w in S["wyn"].items() if w[1] >= granica}
     l = sorted((r for r in L.values() if r["d"] >= str(dzis) and S["wyn"].get(r["id"], [""])[0] != "u"), key=lambda r: (r["d"], r["id"]))
