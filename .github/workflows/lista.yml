@@ -5,6 +5,10 @@ on:
     - cron: "17 5 * * *"
     - cron: "17 13 * * *"
   workflow_dispatch:
+    inputs:
+      od:
+        description: "Sprawdź ogłoszenia od dnia (RRRR-MM-DD), puste = od ostatniego razu"
+        default: ""
 
 permissions:
   contents: write
@@ -19,7 +23,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Ułóż listę
-        run: python3 -u uloz.py
+        env:
+          OD: ${{ inputs.od }}
+        run: python3 -u uloz.py ${OD:+--od "$OD"}
       - name: Zapisz
         run: |
           git config user.name "github-actions[bot]"
