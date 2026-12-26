@@ -7,6 +7,7 @@ Lista otwartych przetargów drogowych w Polsce: budowa, projektowanie, nadzór, 
 - `uloz.py` – skrypt, który układa listę (Python),
 - `dokumenty_siwz.py`, `siwz.js` – długość, termin, wadium, gwarancja i parametry drogi z dokumentów w e-Zamówieniach,
 - `pomiar.py` – pomiar długości odcinka wzdłuż drogi, gdy zamawiający jej nie podał (pole `lm`, wartość przybliżona),
+- `na_drodze.py` – ustawia pinezkę na drodze o numerze albo na ulicy z nazwy przetargu (pola: `c` miejsce, `c0` miejscowość, `na` droga; pusty tekst = nie ma jej w danych mapy),
 - `miejscowosci.json.gz` – współrzędne miejscowości.
 
 ## Źródła danych

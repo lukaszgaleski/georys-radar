@@ -680,10 +680,11 @@ def pomiary(L, S, M, dzis):
         r.pop("lm", None)
         if r.get("l") or r["k"] in "UM" or not r.get("c") or r["d"] < str(dzis) or not pomiar.odcinek(r["t"]):
             continue
-        klucz = r["t"] + "|" + str(r["c"])
+        c = r.get("c0") or r["c"]                    # miejscowość, bo pinezka mogła już stanąć na drodze
+        klucz = r["t"] + "|" + str(c)
         if (P.get(r["id"]) or [""])[0] != klucz:
             mapa = mapa or pomiar.Mapa()
-            w = pomiar.zmierz(mapa, r["t"], r["c"], (r.get("m") or "").split(",")[0], r["p"] in "gz", wies)
+            w = pomiar.zmierz(mapa, r["t"], c, (r.get("m") or "").split(",")[0], r["p"] in "gz", wies)
             P[r["id"]] = [klucz, w and w[0]]
             n += 1
         if P[r["id"]][1]:
@@ -691,6 +692,17 @@ def pomiary(L, S, M, dzis):
     for i in [i for i in P if i not in L]:
         del P[i]
     print("pomiar: sprawdzone teraz", n, "zmierzone", sum("lm" in r for r in L.values()), flush=True)
+
+
+def na_drodze(L, S, M, dzis):
+    """c = miejsce na drodze o numerze lub ulicy z nazwy (c0 = miejscowość, na = nazwa drogi, pusta gdy nie ma jej w danych mapy)"""
+    try:
+        import pyarrow  # noqa: F401
+    except ImportError:
+        print("na drodze: brak pyarrow, krok pominięty", flush=True)
+        return
+    import na_drodze as krok
+    krok.przesun(L, S, dzis)
 
 
 def main():
@@ -756,7 +768,7 @@ def main():
     zrodlo("bzp", praca_bzp)
     zrodlo("ted", praca_ted)
     dokumenty(L, dzis)
-    for nazwa, krok in (("SIWZ", siwz), ("pomiar", pomiary)):
+    for nazwa, krok in (("SIWZ", siwz), ("pomiar", pomiary), ("na drodze", na_drodze)):
         try:
             krok(L, S, M, dzis)
         except Exception as e:                # dodatki nie mogą zatrzymać listy
