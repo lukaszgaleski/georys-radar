@@ -67,7 +67,15 @@ def bzp(rodzaj, od, do):
         od += D.timedelta(1)
 
 
-def ted(warunek, pola):
+def ted(od, do, warunek, pola):
+    """po dwa tygodnie, bo TED oddaje najwyżej 15 000 ogłoszeń z jednego zapytania"""
+    while od <= do:
+        k = min(do, od + D.timedelta(13))
+        yield from ted_okres(f"publication-date>={od:%Y%m%d} AND publication-date<={k:%Y%m%d} AND {warunek}", pola)
+        od = k + D.timedelta(1)
+
+
+def ted_okres(warunek, pola):
     s = 1
     while True:
         x = pobierz(TED, {"query": "buyer-country=POL AND " + warunek, "fields": pola, "limit": 100, "page": s})
@@ -86,7 +94,7 @@ DROGA = re.compile(r"\bdr[oó]g(?!owe usług|eri)\w*|\bulic\w*|\bul\.|\bchodnik\
 CZYN = re.compile(r"budow|remont|moderniz|napraw|utrzyman|dokumentacj|projekt|nadz[oó]r|inżynier|utwardz|wykonani|roboty|konserwacj|odśnież|zimow|oznakowa|zagospodarow|popraw|rozbiór|odbudow|odtworz|zaprojekt|koszeni|"
                   r"sprząt|oczyszcz|badani|monitoring|przegląd|ułożeni|bezpieczeństw|budowlan|wymian|profilow|uzupełni|doposaż|układani|zieleni|przygotowani|opracowani|usługi", I)
 MOCNE = re.compile(r"\bdr[oó]g(?:i|a|ę|ą|) (?:gminn|powiatow|wojew[oó]dzk|krajow|ekspresow|lokaln|publiczn|wewnętrzn|osiedl|dojazdow|rolnicz|leśn|rower|piesz|do |w |nr|od |na |ul|przy|oraz|i |poż)|\bdr[oó]g(?:i|a|ę)?$|dr[oó]g (?:gminn|powiatow|wojew|krajow|w |na |publ|lok|rower|leśn|i |oraz)|chodnik|\bmost(?:u|ów|y)?\b|"
-                   r"wiadukt|skrzyżow|\brond|jezdni|obwodnic|kładk|estakad|przejś\w+ dla pieszych|autostrad|budow\w+ (?:(?!przy |w |sieci )\w+ ){0,3}(?:ul\.|ulic)|remont\w* (?:(?!przy |w )\w+ ){0,3}(?:ul\.|ulic)|ciąg\w* (?:pieszo|rower|piesz)|ścież\w+ (?:rower|piesz)|sygnalizacj\w+ świetln|nawierzchni (?:dr|bit|asf|ul|jez)|\bD[KWPG] ?(?:nr )?\d|zimow\w+ utrzyman|obiekt\w+ mostow|parking|\bdr[oó]g\w* nr", I)
+                   r"wiadukt|skrzyżow|\brond|jezdni|obwodnic|kładk|estakad|przejś\w+ dla pieszych|autostrad|(?:budow|moderniz)\w+ (?:(?!przy |w |sieci )\w+ ){0,3}(?:ul\.|ulic)|remont\w* (?:(?!przy |w )\w+ ){0,3}(?:ul\.|ulic)|ciąg\w* (?:pieszo|rower|piesz)|ścież\w+ (?:rower|piesz)|sygnalizacj\w+ świetln|nawierzchni (?:dr|bit|asf|ul|jez)|\bD[KWPG] ?(?:nr )?\d|zimow\w+ utrzyman|obiekt\w+ mostow|parking|\bdr[oó]g\w* nr", I)
 INNE = re.compile(r"szpital|szko[łl]|przedszkol|żłob|budyn(?:k|ek)|mieszka[nl]|kanaliz|wodoci|kanał|oczyszczaln\w+ ściek|boisk|\bhal[iay]\b|torowisk|tramwaj\w* (?:tor|linii)|gazoci|ciepłown|ciepłowni|termomod|świetlic|plac\w* zabaw|\bdostaw[ayę]\b|zakup|ochron[ayę] (?:osób|mienia|obiekt)|"
                   r"sprzątani\w+ (?:pom|budy|obiekt|lok|biur)|energi[ia]|cater|ubezp|sie(?:ć|ci)\b(?! (?:ścież|dróg|tras|rower))|przyłącz|sportow|basen|cmentarz|kolejow|wind[ay]\b|remiz|OSP|paliw|leków|autobus[óy]w? (?:elek|do)|przew[oó]z|transport\w* (?:uczni|dzieci)|odpad|samochod|pojazd|komputer|system\w* (?:infor|telein)|fotowolt|"
                   r"magazyn|przystań|stadion|muze|bibliotek|PSZOK|dworc|zbiornik|park(?:u|ów)\b|zlewni|rewital|oświetleni\w+ (?:budy|park|obiekt)|kruszyw|ofert\w* turyst|kąpiel|amfiteatr|lotnis|\bport(?:u|em)?\b|podręcz|pumptrack|skatepark|umiejętności|siłowni|śmietnik|przychodni|trolejbus|tramwaj|targowisk|podwórz|pociąg|wojskow|oświetleni|kominow|klatek|\bMTB\b|wież[ya]|r[oó]żnorodn|biwakow|legalizac|p[łl]atnego parkow|kampus|elektroenerg|gazow|\bgaz\.|\bmol[oa]\b|piętrzeni|bilet|ochrony ludno", I)
@@ -559,11 +567,11 @@ def sw_ted(x):
     return o
 
 
-def z_bzp(M, y, dzis, nowy_termin=None):
+def z_bzp(M, y, dzis, nowy_termin=None, znany=False):
     t, b, cpv = y["orderObject"] or "", y["organizationName"] or "", y["cpvCode"] or ""
     d0 = (y["submittingOffersDate"] or "")[:10]
     d = nowy_termin or d0
-    if d < str(dzis) or not drogowy(t, cpv, b):
+    if d < str(dzis) or not (znany or drogowy(t, cpv, b)):      # znany: jest już na liście, także dodany ręcznie
         return None
     op = re.findall(r"4\.2\.2\.\) Krótki opis przedmiotu zamówienia:? (.*?) 4\.2\.[3-9]\.?\)", y["tx"])
     u = re.search(r"3\.1\.\) Adres strony internetowej prowadzonego postępowania:? (\S+)", y["tx"])
@@ -716,7 +724,7 @@ def main():
                 co = [re.sub(r"^(?:SEKCJA [IVX]+\s*[–-]?\s*)?[\d.)\s]*", "", a).strip(" :") for a in re.findall(r"dodać lub zmienić:? (.{3,90}?) Przed zmianą", y["tx"])]
                 opisy[nr[1]] = [y["publicationDate"][:10], ", ".join(list(dict.fromkeys(a[:1].lower() + a[1:] for a in co if a and not re.match("numer planu|termin otwarcia|termin związania", a, re.I)))[:4])]
         for y in bzp("ContractNotice", od, dzis):
-            r = z_bzp(M, y, dzis, zmiany.get(y["bzpNumber"]))
+            r = z_bzp(M, y, dzis, zmiany.get(y["bzpNumber"]), y["bzpNumber"] in L)
             if r:
                 n += dopisz(S, L, r, y["tenderId"])
         for i, d in zmiany.items():
@@ -733,12 +741,12 @@ def main():
         return n
 
     def praca_ted(od):
-        n, d = 0, od.strftime("%Y%m%d")
-        for x in sorted(ted(f"publication-date>={d} AND notice-type IN (cn-standard cn-social)", POLA), key=lambda x: x["publication-date"]):
+        n = 0
+        for x in sorted(ted(od, dzis, "notice-type IN (cn-standard cn-social)", POLA), key=lambda x: x["publication-date"]):
             r = z_ted(M, x, dzis)
             if r:
                 n += dopisz(S, L, r, x["procedure-identifier"])
-        for x in ted(f"publication-date>={d} AND notice-type IN (can-standard can-social)", ["publication-number", "procedure-identifier", "winner-selection-status", "publication-date"]):
+        for x in ted(od, dzis, "notice-type IN (can-standard can-social)", ["publication-number", "procedure-identifier", "winner-selection-status", "publication-date"]):
             i = S["tid"].get(x.get("procedure-identifier"))
             if i:
                 w = x.get("winner-selection-status") or []
