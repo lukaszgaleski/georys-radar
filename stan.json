@@ -2030,16 +2030,6 @@ null
 ],
 "ul. kontradmirała Xawerego Czernickiego"
 ],
-"TED 808849-2026": [
-"|[('u', 'Ludwika Waryńskiego'), ('u', 'T. Kościuszki'), ('u', 'T. Noniewicza')]|[54.0991, 22.9279]|[]|t",
-[
-[
-54.09924,
-22.9402
-]
-],
-"ul. Ludwika Waryńskiego"
-],
 "TED 809812-2026": [
 "DW235|[]|[54.0034, 17.8495]|[]|o",
 [
@@ -2859,10 +2849,6 @@ null
 "Modernizacja ul. Leszczyńskiej (2465P) na odcinku od ul. Strzałowej do granicy miasta Mosina|[52.2454, 16.8471]",
 970
 ],
-"TED 808849-2026": [
-"Opracowanie dokumentacji projektowej: Przebudowa ulicy Ludwika Waryńskiego na odcinku od ul. T. Kościuszki do ul. T. Noniewicza w Suwałkach|[54.0991, 22.9279]",
-240
-],
 "TED 816944-2026": [
 "Opracowanie dokumentacji projektowej dla zadania: Rozbudowa drogi wojewódzkiej nr 434 na odcinku od DW 431 do S11|[52.2477, 17.0895]",
 null
@@ -3660,13 +3646,6 @@ null
 {
 "kr": "min. KR4",
 "w": "5 000 zł"
-}
-],
-"TED 808849-2026": [
-"2026-12-18T06:30",
-{
-"kl": "L",
-"t": "210 dni"
 }
 ],
 "TED 826467-2026": [
