@@ -435,7 +435,7 @@ def lista_z(v):
     return [v] if isinstance(v, str) and v else list(v or [])
 
 
-POLA = ["publication-number", "notice-title", "buyer-name", "description-lot", "title-proc", "description-proc", "deadline-receipt-tender-date-lot", "procedure-identifier", "publication-date", "main-classification-proc", "organisation-city-buyer", "place-of-performance-subdiv-lot", "document-url-lot", "notice-type", "internal-identifier-proc", "internal-identifier-lot"]
+POLA = ["publication-number", "notice-title", "buyer-name", "description-lot", "title-proc", "description-proc", "deadline-receipt-tender-date-lot", "procedure-identifier", "publication-date", "main-classification-proc", "organisation-city-buyer", "place-of-performance-subdiv-lot", "document-url-lot", "submission-url-lot", "notice-type", "internal-identifier-proc", "internal-identifier-lot"]
 
 
 def numer_sprawy(r, sp, tid):
@@ -447,6 +447,17 @@ def numer_sprawy(r, sp, tid):
         r["e"] = tid
 
 
+def strona(u, inne):
+    """adres samego postępowania, gdy zamawiający podał gdzieś w ogłoszeniu więcej niż stronę główną swojej platformy"""
+    if not re.fullmatch(r"(https?://)?[^/]+/?", u or ""):
+        return u
+    dom = re.sub(r"^https?://(www\.)?|/.*", "", u or "")
+    for x in inne:
+        if dom and dom in x and re.search(r"auction\.html/\d+|/transakcja/\d+|/postepowani\w+/\S*\d", x):
+            return re.sub(r"[.,;)]+$", "", x)
+    return u
+
+
 def z_bzp(M, y, dzis, nowy_termin=None):
     t, b, cpv = y["orderObject"] or "", y["organizationName"] or "", y["cpvCode"] or ""
     d0 = (y["submittingOffersDate"] or "")[:10]
@@ -455,7 +466,8 @@ def z_bzp(M, y, dzis, nowy_termin=None):
         return None
     op = re.findall(r"4\.2\.2\.\) Krótki opis przedmiotu zamówienia:? (.*?) 4\.2\.[3-9]\.?\)", y["tx"])
     u = re.search(r"3\.1\.\) Adres strony internetowej prowadzonego postępowania:? (\S+)", y["tx"])
-    r = wpis(M, y["bzpNumber"], t, b, y["organizationCity"], WOJ.get((y["organizationProvince"] or "")[2:]), d, cpv, op, u[1] if u else "", dzis)
+    r = wpis(M, y["bzpNumber"], t, b, y["organizationCity"], WOJ.get((y["organizationProvince"] or "")[2:]), d, cpv, op, strona(u[1] if u else "", re.findall(r"https?://\S+", y["tx"])), dzis)
+    r["op"] = y["publicationDate"][:10]
     if d0 and d0 != d:
         r["d0"] = d0
     x = re.search(r"4\.1\.2\.\) Numer referencyjny:? (.*?) 4\.1\.3\.\)", y["tx"])
@@ -472,7 +484,8 @@ def z_ted(M, x, dzis):
         return None
     woj = collections.Counter(NUTS[p[:4]] for p in x.get("place-of-performance-subdiv-lot") or [] if p[:4] in NUTS)
     op = list(dict.fromkeys(lista_z(x.get("description-lot")))) or lista_z(x.get("description-proc"))
-    r = wpis(M, "TED " + x["publication-number"], t, b, (lista_z(x.get("organisation-city-buyer")) or [""])[0], woj.most_common(1)[0][0] if woj else None, d, cpv, op, (lista_z(x.get("document-url-lot")) or [""])[0], dzis)
+    r = wpis(M, "TED " + x["publication-number"], t, b, (lista_z(x.get("organisation-city-buyer")) or [""])[0], woj.most_common(1)[0][0] if woj else None, d, cpv, op, strona((lista_z(x.get("document-url-lot")) or [""])[0], lista_z(x.get("document-url-lot")) + lista_z(x.get("submission-url-lot"))), dzis)
+    r["op"] = x["publication-date"][:10]
     numer_sprawy(r, (lista_z(x.get("internal-identifier-proc")) or lista_z(x.get("internal-identifier-lot")) or [""])[0], "")
     return r
 
@@ -483,9 +496,13 @@ def dopisz(S, L, r, tid):
     stary = S["tid"].get(tid)
     znany = L.get(stary) or L.get(r["id"])
     if znany:
-        for k in ("sp", "e"):
-            if r.get(k):
+        for k in ("sp", "e", "op"):
+            if r.get(k) and not (k == "op" and znany.get(k)):
                 znany[k] = r[k]
+        if strona(znany["u"], [r["u"]]) != znany["u"]:
+            znany["u"] = r["u"]
+        if r["id"].startswith("TED ") and r["id"] != znany["id"] and r["op"] > max(znany.get("op", ""), znany.get("zm", [""])[0]):
+            znany["zm"] = [r["op"]]         # nowe ogłoszenie tego samego postępowania w TED = zmiana
     if stary and stary in L:
         zmien_termin(L[stary], r["d"])
         return 0
@@ -527,12 +544,15 @@ def main():
             Z[klucz] = {"ok": (Z.get(klucz) or {}).get("ok"), "proba": teraz, "blad": str(e)[:160]}
 
     def praca_bzp(od):
-        zmiany, n = {}, 0
+        zmiany, opisy, n = {}, {}, 0
         for y in bzp("NoticeUpdateNotice", od, dzis):
             nr = re.search(r"3\.2\.\) Numer zmienianego ogłoszenia w BZP: (\d{4}/BZP \d+)", y["tx"])
             t = re.findall(r"8\.1\. Termin składania ofert Przed zmianą: \S+(?: \S+)? Po zmianie: (\d{4}-\d\d-\d\d)", y["tx"])
             if nr and t:
                 zmiany[nr[1]] = t[-1]
+            if nr:
+                co = [re.sub(r"^(?:SEKCJA [IVX]+\s*[–-]?\s*)?[\d.)\s]*", "", a).strip(" :") for a in re.findall(r"dodać lub zmienić:? (.{3,90}?) Przed zmianą", y["tx"])]
+                opisy[nr[1]] = [y["publicationDate"][:10], ", ".join(list(dict.fromkeys(a[:1].lower() + a[1:] for a in co if a and not re.match("numer planu|termin otwarcia|termin związania", a, re.I)))[:4])]
         for y in bzp("ContractNotice", od, dzis):
             r = z_bzp(M, y, dzis, zmiany.get(y["bzpNumber"]))
             if r:
@@ -540,6 +560,9 @@ def main():
         for i, d in zmiany.items():
             if i in L:
                 zmien_termin(L[i], d)
+        for i, o in opisy.items():
+            if i in L and o[0] >= L[i].get("zm", [""])[0]:
+                L[i]["zm"] = o                  # dzień ostatniej zmiany ogłoszenia i czego dotyczyła
         for y in bzp("TenderResultNotice", od, dzis):
             i = S["tid"].get(y["tenderId"])
             if i:
